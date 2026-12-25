@@ -1,0 +1,7 @@
+# MonCours
+
+- Ce que c'est : une application (site web installable, puis Android ; iPhone via le navigateur) qui met gratuitement à disposition les cours conformes au programme officiel béninois, avec exercices, quiz et outils d'organisation (compte à rebours de l'examen, emploi du temps, notes et moyennes).
+- Pour qui : les élèves de 3e (BEPC) et de Terminale A1, A2, B, C et D (BAC) au Bénin, y compris ceux des cours du soir. Les parents sont souvent ceux qui paient. Les classes de 6e à 1re viendront plus tard.
+- Ce qu'elle vend, à quel prix (prix indicatifs) : cours gratuits avec une publicité discrète. Premium à 200 FCFA la semaine, 1 000 FCFA le mois, 5 000 FCFA le « Pass examen » ; fiche résumé à 100 FCFA à l'unité. Plus tard : vidéos d'explication à l'unité, annonces locales, licences pour les écoles, espace parent, achat de livres avec livraison, répétiteurs à domicile.
+- Où et comment : Bénin, en ligne. Paiement par Mobile Money (MTN, Moov, Celtiis) via un agrégateur local. Le moyen d'attirer les premiers élèves n'est pas encore défini.
+- Budget et contraintes : budget non précisé. Fondateur seul (Loreano), sans développeur pour l'instant. Pas de compte développeur Apple. Les cours seront rédigés par quelques enseignants déjà contactés ; leur rémunération n'est pas fixée. Les contenus doivent être originaux (droit d'auteur). Une maquette cliquable et une présentation pour les enseignants existent.

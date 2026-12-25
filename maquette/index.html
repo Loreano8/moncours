@@ -1,0 +1,695 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MonCours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+/* Layout: a presenter column on the left, a working phone on the right; on a phone the app fills the screen. */
+:root{
+  --paper:#F5F3EA; --surface:#FFFEF9; --ink:#17322A; --muted:#56665F; --line:#E1DCCB;
+  --green:#0B6E4F; --on-green:#FFFEF9; --soft:#E2EFE6; --yellow:#F2C230; --on-yellow:#2A2208;
+  --red:#B83A33; --soft-red:#F7E3E1; --frame:#1C2B25; --shadow:rgba(23,50,42,.16);
+  --display:"Fredoka","Trebuchet MS",sans-serif; --body:"Nunito Sans","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1915; --surface:#15231E; --ink:#E8F1EB; --muted:#9FB3A9; --line:#26382F;
+  --green:#34A97D; --on-green:#07140F; --soft:#1A3027; --yellow:#F2C230; --on-yellow:#2A2208;
+  --red:#E4736B; --soft-red:#3A1F1C; --frame:#050A08; --shadow:rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1915; --surface:#15231E; --ink:#E8F1EB; --muted:#9FB3A9; --line:#26382F;
+  --green:#34A97D; --on-green:#07140F; --soft:#1A3027; --yellow:#F2C230; --on-yellow:#2A2208;
+  --red:#E4736B; --soft-red:#3A1F1C; --frame:#050A08; --shadow:rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.page{max-width:1100px;margin:0 auto;padding-block:32px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start}
+.intro{padding-top:24px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:28px;font-weight:600;color:var(--green)}
+.brand .dot{width:34px;height:34px;border-radius:10px;background:var(--green);color:var(--on-green);display:grid;place-items:center;font-size:20px}
+.intro h1{font-family:var(--display);font-weight:600;font-size:40px;line-height:1.1;margin:22px 0 12px;text-wrap:balance}
+.intro p.lead{color:var(--muted);font-size:17px;max-width:52ch;margin:0 0 28px}
+.tries{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
+.tries button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tries button b{font-size:15px}
+.tries button span{font-size:13px;color:var(--muted)}
+.tries button:hover{border-color:var(--green)}
+.disclaim{margin-top:24px;font-size:13px;color:var(--muted);max-width:52ch}
+
+.phone{width:400px;height:800px;max-width:100%;background:var(--frame);border-radius:44px;padding:10px;box-shadow:0 30px 60px var(--shadow);position:sticky;top:calc(16px + env(safe-area-inset-top,0px))}
+.app{width:100%;height:100%;background:var(--paper);border-radius:36px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:18px 18px 10px;min-height:62px}
+.top .back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:18px}
+.top h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--green);white-space:nowrap}
+.pill.gold{background:var(--yellow);color:var(--on-yellow)}
+.scr{flex:1;overflow-y:auto;padding:4px 18px 24px;display:flex;flex-direction:column;gap:16px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--surface);padding:6px 4px 12px}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--green)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hello{font-family:var(--display);font-size:24px;font-weight:600;margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.resume{background:var(--green);color:var(--on-green);border:0;border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.resume small{font-weight:700;opacity:.85;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.resume b{font-family:var(--display);font-weight:600;font-size:19px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--yellow)}
+.cd{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--yellow);color:var(--on-yellow);border-radius:18px;padding:14px 16px}
+.cd small{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.cd b{display:block;font-family:var(--display);font-weight:600;font-size:19px}
+.cd span{font-size:12px}
+.cd .cd-n{font-family:var(--display);font-weight:600;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sect{display:flex;justify-content:space-between;align-items:baseline}
+.sect h3{font-family:var(--display);font-weight:600;font-size:17px;margin:0}
+.sect span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subj{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
+.subj:hover{border-color:var(--green)}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#FFFEF9;font-weight:800;font-size:13px;letter-spacing:.02em}
+.subj b{font-size:14px;line-height:1.25}
+.subj small{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+.row .n{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:14px}
+.row .t small{color:var(--muted);font-size:12px}
+.row .go{color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px}
+.ad{border:1px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.ad small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ad b{font-size:14px}
+.ad span{font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:800;background:var(--green);color:var(--on-green);width:100%}
+.btn.ghost{background:var(--surface);color:var(--green);border:1px solid var(--line)}
+.btn.gold{background:var(--yellow);color:var(--on-yellow)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opt b{font-size:16px}
+.opt small{color:var(--muted);font-size:13px;display:block}
+.opt.sel{border-color:var(--green);background:var(--soft)}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.steps i.on{background:var(--green)}
+.ob-h{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:8px 0 0}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.field select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+.lesson h4{font-family:var(--display);font-weight:600;font-size:17px;margin:0 0 6px}
+.lesson p{margin:0 0 8px}
+.lesson .rule{background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:700}
+.frac{font-family:Georgia,serif;font-size:17px;white-space:nowrap}
+.fig{width:100%;max-width:300px;display:block;margin:4px auto}
+.fig .ln{stroke:var(--ink);stroke-width:2;fill:none}
+.fig .par{stroke:var(--green);stroke-width:3}
+.fig .lb{fill:var(--ink);font:700 15px var(--body)}
+.fig .pt{fill:var(--green)}
+.lock{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lock .t{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.tabs.wrap{flex-wrap:wrap;overflow:visible}
+.soon{font-style:normal;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--yellow);color:var(--on-yellow);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.opt.soon{opacity:.6;border-style:dashed}
+.slot{display:flex;gap:12px;align-items:center}
+.slot time{width:96px;flex:none;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot .c{flex:1;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.slot .c .tile{width:30px;height:30px;font-size:11px;border-radius:9px}
+.del{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:16px;line-height:1;flex:none}
+.del:hover{color:var(--red);border-color:var(--red)}
+.checkrow{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}
+.checkrow input{width:20px;height:20px;margin-top:1px;accent-color:var(--green);flex:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--line);border:0;position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);transition:left .15s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:21px}
+.big{font-family:var(--display);font-weight:600;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.avg{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:var(--soft);font-variant-numeric:tabular-nums}
+.chip.d{background:var(--paper);border:1px solid var(--line)}
+.score{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.low{color:var(--red)}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;background:var(--soft-red)}
+.alert.ok{background:var(--soft)}
+.alert b{display:block;font-size:14px}
+.alert span{font-size:13px;color:var(--muted)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form .full{grid-column:1/-1}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plan .p{font-family:var(--display);font-weight:600;font-size:20px;white-space:nowrap}
+.check{display:flex;gap:8px;font-size:14px}
+.check::before{content:"✓";color:var(--green);font-weight:800}
+.qopt{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;width:100%;font-weight:600}
+.qopt.good{border-color:var(--green);background:var(--soft)}
+.qopt.bad{border-color:var(--red);background:var(--soft-red)}
+.note{font-size:12px;color:var(--muted)}
+.banner{background:var(--yellow);color:var(--on-yellow);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--paper);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:16px 24px}
+  .intro{padding-top:0}
+  .intro h1{font-size:30px}
+  .tries{display:none}
+  .phone{position:relative;top:0;width:100%;max-width:420px;margin:0 auto;height:min(800px,calc(100dvh - 40px));padding:0;border-radius:28px;background:none;box-shadow:0 10px 30px var(--shadow)}
+  .app{border-radius:28px;border:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="page">
+  <section class="intro">
+    <div class="brand"><span class="dot">M</span>MonCours</div>
+    <h1>Tous tes cours, de la 6e à la Terminale, dans ton téléphone.</h1>
+    <p class="lead">Maquette interactive de l’application. L’élève choisit sa classe et sa série, retrouve ses matières, suit un cours, s’entraîne, organise sa semaine et partage ses progrès avec ses parents.</p>
+    <div class="tries" aria-label="Écrans à essayer">
+      <button onclick="startOnboarding()"><b>Inscription</b><span>Classe, série, langues</span></button>
+      <button onclick="openLesson()"><b>Un cours complet</b><span>Théorème de Thalès, 3e</span></button>
+      <button onclick="openQuiz()"><b>Un quiz</b><span>3 questions corrigées</span></button>
+      <button onclick="tab('explore')"><b>Explorer</b><span>Toutes les classes, de la 6e à la Tle</span></button>
+      <button onclick="tab('agenda')"><b>Emploi du temps</b><span>Jour ou cours du soir</span></button>
+      <button onclick="tab('notes')"><b>Notes et moyennes</b><span>Calcul automatique</span></button>
+      <button onclick="tab('moi');go('parent');go('parentapp')"><b>App parent</b><span>Suivi, notifications, plusieurs enfants</span></button>
+      <button onclick="tab('moi');go('premium')"><b>Premium</b><span>Mobile Money</span></button>
+      <button onclick="tab('home');go('livres')"><b>Livres au programme</b><span>Titres officiels, achat bientôt</span></button>
+      <button onclick="tab('moi');go('contact')"><b>Nous contacter</b><span>Écrire à l’équipe</span></button>
+    </div>
+    <p class="disclaim">Contenus, prix et annonces donnés à titre d’exemple. Aucun paiement réel. Les cours seront rédigés par des enseignants selon les programmes officiels du Bénin.</p>
+  </section>
+  <div class="phone"><div class="app" id="app" aria-live="polite"></div></div>
+</div>
+
+<script>
+const SUBJ={
+  cecrite:{n:"Communication écrite",s:"CE",c:"#2F6FB0"},
+  lecture:{n:"Lecture",s:"LEC",c:"#7B4FA8"},
+  francais:{n:"Français",s:"FR",c:"#2F6FB0"},
+  philo:{n:"Philosophie",s:"PHI",c:"#6A4C93"},
+  maths:{n:"Mathématiques",s:"MAT",c:"#0B6E4F"},
+  pct:{n:"Physique-Chimie-Techno",s:"PCT",c:"#C2572B"},
+  svt:{n:"SVT",s:"SVT",c:"#4F7A28"},
+  hg:{n:"Histoire-Géographie",s:"HG",c:"#9A5B2E"},
+  eco:{n:"Économie",s:"ÉCO",c:"#00798C"},
+  anglais:{n:"Anglais",s:"ANG",c:"#B23A5A"},
+  espagnol:{n:"Espagnol",s:"ESP",c:"#B5523B"},
+  allemand:{n:"Allemand",s:"ALL",c:"#4D5BA8"}
+};
+const LANGS=["anglais","espagnol","allemand"];
+function subjectsFor(p){
+  if(p.cls==="3e") return [["cecrite"],["lecture"],["maths"],["pct"],["svt"],["hg"],["anglais"],[p.lv2||"espagnol","LV2"]];
+  const s=p.serie;
+  if(s==="C"||s==="D") return [["maths"],["pct"],["svt"],["francais"],["philo"],["anglais"],["hg"]];
+  const lv1=p.lv1||"anglais", lv2=p.lv2||LANGS.find(l=>l!==lv1);
+  if(s==="B") return [["eco"],["maths"],["francais"],["philo"],["hg"],["svt"],[lv1,"LV1"],[lv2,"LV2 · oral seulement"]];
+  return [["philo"],["hg"],["francais"],["maths"],["svt"],[lv1,"LV1"],[lv2,"LV2 · écrit au BAC"]];
+}
+const CHAP={
+  "maths-3e":["Racines carrées","Calcul littéral et identités remarquables","Équations et inéquations","Théorème de Thalès","Trigonométrie dans le triangle rectangle","Statistiques"],
+  "maths-Tle":["Limites et continuité","Dérivation","Logarithme et exponentielle","Suites numériques","Nombres complexes","Probabilités"],
+  "pct-3e":["Les forces","Travail et puissance","Les lentilles minces","Les ions en solution","Les hydrocarbures"],
+  "pct-Tle":["Mouvement et lois de Newton","Oscillations","Champ électrique et magnétique","Cinétique chimique","Acides et bases"],
+  "svt-3e":["La reproduction humaine","La nutrition","L’immunité","L’hérédité"],
+  "svt-Tle":["Génétique","Le système nerveux","Immunologie","Reproduction et hormones"],
+  "philo-Tle":["La conscience","Le travail","La liberté","La vérité","L’État"],
+  "eco-Tle":["La croissance économique","La monnaie","Le commerce international","Le développement"]
+};
+function chaptersOf(subj,cls){return CHAP[subj+"-"+(cls==="3e"?"3e":"Tle")]||["Chapitre 1 · à rédiger","Chapitre 2 · à rédiger","Chapitre 3 · à rédiger"];}
+const QUIZ=[
+  {q:"Dans le triangle ABC, (MN) // (BC) avec M sur [AB] et N sur [AC]. AM = 3 cm, AB = 9 cm et AN = 2 cm. Combien mesure AC ?",o:["4 cm","6 cm","13,5 cm"],a:1,e:"AM/AB = AN/AC donne 3/9 = 2/AC, donc AC = 2 × 9 ÷ 3 = 6 cm."},
+  {q:"Quelle égalité donne le théorème de Thalès ?",o:["AM/AB = AN/AC = MN/BC","AM/MB = AC/AN","AB × AC = MN × BC"],a:0,e:"Les trois rapports des côtés du petit triangle sur le grand triangle sont égaux."},
+  {q:"À quoi sert la réciproque du théorème de Thalès ?",o:["Calculer une aire","Démontrer que deux droites sont parallèles","Calculer un angle"],a:1,e:"Si les rapports sont égaux et les points dans le même ordre, alors (MN) // (BC)."}
+];
+const DEFAULT={name:"Afi",cls:"3e",serie:null,lv1:"anglais",lv2:"espagnol",rythme:"jour"};
+const S={profile:null,screen:"home",params:{},stack:[],tab:"home",ob:null,obStep:0,quiz:{i:0,picked:null,score:0},day:0,premium:false,notes:{},rem:[true,true,false],ex:{cls:"Tle",serie:"B"},showAns:false};
+function load(){try{const v=JSON.parse(localStorage.getItem("moncours-demo")||"null");if(v&&v.cls)return v;}catch(e){}return null;}
+function save(){try{localStorage.setItem("moncours-demo",JSON.stringify(S.profile));}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(n){return n.toFixed(1).replace(".",",");}
+function avg(a){return a.reduce((x,y)=>x+y,0)/a.length;}
+function classLabel(p){return p.cls==="3e"?"3e":"Tle "+p.serie;}
+function exam(p){return p.cls==="3e"?"BEPC":"BAC";}
+function tile(id,size){const s=SUBJ[id];return `<span class="tile" style="background:${s.c}">${s.s}</span>`;}
+function seedNotes(){
+  const L=subjectsFor(S.profile).map(x=>x[0]);
+  S.notes={};
+  S.notes[L[0]]={i:[13,15],d:[12,14]};
+  S.notes[L[1]]={i:[9,11],d:[8]};
+  S.notes[L[2]]={i:[16],d:[15,17]};
+}
+function moy(n){if(!n)return null;const parts=[];if(n.i.length)parts.push(avg(n.i));parts.push(...n.d);return parts.length?avg(parts):null;}
+
+const ICON={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M8 8h6"/></svg>',
+  explore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  moi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+};
+const TABS=[["home","Cours"],["explore","Explorer"],["agenda","Agenda"],["notes","Notes"],["moi","Moi"]];
+const TITLES={home:"",explore:"Explorer",agenda:"Emploi du temps",notes:"Mes notes",moi:"Mon profil",subject:"",lesson:"Théorème de Thalès",preview:"",quiz:"Quiz · Thalès",parent:"Espace parent",premium:"MonCours Premium"};
+
+function go(screen,params){S.stack.push([S.screen,S.params]);S.screen=screen;S.params=params||{};if(screen==="quiz")S.quiz={i:0,picked:null,score:0};S.showAns=false;render(true);}
+function back(){const p=S.stack.pop();if(p){S.screen=p[0];S.params=p[1];}render(true);}
+function tab(t){if(!S.profile)return;S.ob=null;S.tab=t;S.screen=t;S.params={};S.stack=[];render(true);}
+function openLesson(){if(!S.profile)return;tab("home");go("subject",{subj:"maths",cls:"3e",serie:null});go("lesson");}
+function openQuiz(){openLesson();go("quiz");}
+let toastT;
+function toast(msg){const el=document.querySelector(".toast");if(!el)return;el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2600);}
+
+/* ---------- Inscription ---------- */
+function startOnboarding(){S.ob={name:S.profile?S.profile.name:"",cls:null,serie:null,lv1:null,lv2:null,rythme:null};S.obStep=0;render(true);}
+function obSteps(){const o=S.ob,st=["nom","classe"];if(o.cls==="Tle")st.push("serie");if(o.cls==="3e")st.push("lv2");if(o.cls==="Tle"&&["A1","A2","B"].includes(o.serie))st.push("lv1","lv2");st.push("rythme");return st;}
+function obPick(k,v){S.ob[k]=v;if(k==="cls"){S.ob.serie=null;S.ob.lv1=null;S.ob.lv2=null;}if(k==="lv1"&&S.ob.lv2===v)S.ob.lv2=null;obNext();}
+function obNext(){const st=obSteps();if(S.obStep<st.length-1){S.obStep++;render(true);return;}
+  const o=S.ob;S.profile={name:(o.name||"").trim()||"Élève",cls:o.cls,serie:o.serie,lv1:o.cls==="3e"||["C","D"].includes(o.serie)?"anglais":o.lv1,lv2:o.lv2,rythme:o.rythme};
+  S.ob=null;save();seedNotes();seedAgenda();seedCart();S.tab="home";S.screen="home";S.stack=[];render(true);toast("Profil créé. Voici tes cours.");}
+function obBack(){if(S.obStep>0){S.obStep--;render(true);}else if(S.profile){S.ob=null;render(true);}}
+function opt(sel,label,sub,onclick){return `<button class="opt${sel?" sel":""}" onclick="${onclick}"><span><b>${label}</b>${sub?`<small>${sub}</small>`:""}</span><span aria-hidden="true">›</span></button>`;}
+function soonOpt(label){return `<button class="opt soon" onclick="toast('${label} arrive bientôt sur MonCours.')"><span><b>${label}</b></span><em class="soon">Bientôt</em></button>`;}
+function renderOnboarding(){
+  const st=obSteps(),k=st[S.obStep],o=S.ob;
+  let h=`<div class="steps">${st.map((_,i)=>`<i class="${i<=S.obStep?"on":""}"></i>`).join("")}</div>`;
+  if(k==="nom") h+=`<h3 class="ob-h">Bienvenue sur MonCours. Comment tu t’appelles ?</h3>
+    <label class="field" for="ob-name">Ton prénom<input id="ob-name" value="${esc(o.name)}" placeholder="Ex. : Afi" oninput="S.ob.name=this.value" onkeydown="if(event.key==='Enter')obNext()"></label>
+    <button class="btn" onclick="obNext()">Continuer</button>`;
+  if(k==="classe") h+=`<h3 class="ob-h">Tu es en quelle classe ?</h3><div class="opts">
+    ${LEVELS.map(([c,l,a])=>a?opt(o.cls===c,l,c==="3e"?"Prépare le BEPC":"Prépare le BAC",`obPick('cls','${c}')`):soonOpt(l)).join("")}
+    </div><p class="note">Les classes marquées « Bientôt » arrivent dans une prochaine version.</p>`;
+  if(k==="serie") h+=`<h3 class="ob-h">Quelle est ta série ?</h3><div class="opts">
+    ${opt(o.serie==="A1","Série A1","Lettres · la philosophie compte beaucoup","obPick('serie','A1')")}
+    ${opt(o.serie==="A2","Série A2","Lettres · l’histoire-géo compte beaucoup","obPick('serie','A2')")}
+    ${opt(o.serie==="B","Série B","Économie et sciences sociales","obPick('serie','B')")}
+    ${opt(o.serie==="C","Série C","Maths et physique","obPick('serie','C')")}
+    ${opt(o.serie==="D","Série D","Sciences de la vie et de la Terre","obPick('serie','D')")}
+    ${soonOpt("Série G1")}${soonOpt("Série G2")}</div>`;
+  if(k==="lv1") h+=`<h3 class="ob-h">Ta langue vivante 1 (LV1) ?</h3><div class="opts">
+    ${LANGS.map(l=>opt(o.lv1===l,SUBJ[l].n,"",`obPick('lv1','${l}')`)).join("")}</div>`;
+  if(k==="lv2"){const choices=o.cls==="3e"?["espagnol","allemand"]:LANGS.filter(l=>l!==o.lv1);
+    const sub=o.cls==="3e"?"":o.serie==="B"?"Pour la série B, la LV2 compte seulement à l’oral du BAC.":"Pour la série A, la LV2 est composée à l’écrit du BAC.";
+    h+=`<h3 class="ob-h">Ta langue vivante 2 (LV2) ?</h3>${sub?`<p class="sub">${sub}</p>`:""}<div class="opts">
+    ${choices.map(l=>opt(o.lv2===l,SUBJ[l].n,"",`obPick('lv2','${l}')`)).join("")}</div>`;}
+  if(k==="rythme") h+=`<h3 class="ob-h">Tu suis les cours…</h3><div class="opts">
+    ${opt(o.rythme==="jour","En journée","Collège ou lycée classique","obPick('rythme','jour')")}
+    ${opt(o.rythme==="soir","Le soir","Cours du soir : ton emploi du temps s’adapte","obPick('rythme','soir')")}</div>`;
+  return {title:"Inscription",backFn:(S.obStep>0||S.profile)?"obBack()":null,body:h,nav:false};
+}
+
+/* ---------- Écrans ---------- */
+function renderHome(){
+  const p=S.profile,L=subjectsFor(p);
+  const resume=p.cls==="3e"
+    ? `<button class="resume" onclick="go('subject',{subj:'maths',cls:'3e'});go('lesson')"><small>Reprendre</small><b>Mathématiques · Théorème de Thalès</b><span>Chapitre 4 sur 6</span><span class="bar"><i style="width:55%"></i></span></button>`
+    : `<button class="resume" onclick="go('subject',{subj:'${L[0][0]}',cls:'Tle',serie:'${p.serie}'})"><small>Commencer</small><b>${SUBJ[L[0][0]].n} · ${chaptersOf(L[0][0],"Tle")[0]}</b><span>Matière principale de ta série</span><span class="bar"><i style="width:8%"></i></span></button>`;
+  const ad=S.premium?"":`<div class="ad"><small>Annonce locale · exemple · Abomey-Calavi</small><b>Groupe de TD « Réussir ensemble »</b><span>TD de maths et PCT pour les ${p.cls==="3e"?"3e":"Terminales"}, le samedi à 9 h. Premier TD offert.</span></div>`;
+  const body=`<div><p class="hello">Bonjour ${esc(p.name)} 👋</p><p class="sub">${classLabel(p)} · objectif ${exam(p)}${p.rythme==="soir"?" · cours du soir":""}</p></div>
+  ${countdownCard()}
+  ${resume}
+  <div class="sect"><h3>Mes matières</h3><span>${L.length} matières</span></div>
+  <div class="grid">${L.map(([id,tag])=>`<button class="subj" onclick="go('subject',{subj:'${id}',cls:'${p.cls}',serie:'${p.serie||""}'})">${tile(id)}<b>${SUBJ[id].n}</b><small>${tag||chaptersOf(id,p.cls).length+" chapitres"}</small></button>`).join("")}</div>
+  <button class="row" onclick="tab('explore')"><span class="n">⇄</span><span class="t"><b>Voir les cours des autres séries</b><small>Toutes les classes et séries restent accessibles</small></span><span class="go">›</span></button>
+  <button class="row" onclick="go('livres')"><span class="n">📚</span><span class="t"><b>Livres au programme</b><small>Les œuvres officielles de ta classe</small></span><span class="go">›</span></button>
+  ${ad}`;
+  return {title:"",body,nav:true,head:`<div class="brand" style="font-size:22px;flex:1"><span class="dot" style="width:30px;height:30px;font-size:17px">M</span>MonCours</div>${S.premium?'<span class="pill gold">Premium</span>':`<span class="pill">${classLabel(p)}</span>`}`};
+}
+function renderSubject(){
+  const {subj,cls,serie}=S.params,p=S.profile,s=SUBJ[subj];
+  const mine=cls===p.cls&&(cls==="3e"||serie===p.serie);
+  const ch=chaptersOf(subj,cls);
+  const where=cls==="3e"?"3e":"Terminale "+serie;
+  const body=`${mine?"":`<div class="banner">Tu consultes les cours de ${where}. Ce n’est pas ta série, mais tu peux tout lire.</div>`}
+  <div style="display:flex;gap:12px;align-items:center">${tile(subj)}<div><p class="hello" style="font-size:20px">${s.n}</p><p class="sub">${where} · ${ch.length} chapitres</p></div></div>
+  <div class="list">${ch.map((c,i)=>{const isThales=subj==="maths"&&cls==="3e"&&i===3;
+    return `<button class="row" onclick="${isThales?"go('lesson')":`go('preview',{subj:'${subj}',title:'${c.replace(/'/g,"\\'")}'})`}"><span class="n">${i+1}</span><span class="t"><b>${c}</b><small>${isThales?"Cours · 2 exercices · quiz":"Cours · exercices · quiz"}</small></span><span class="go">›</span></button>`;}).join("")}</div>
+  <p class="note">Chapitres donnés à titre d’exemple. La liste définitive suivra le programme officiel.</p>`;
+  return {title:s.n,body,nav:true};
+}
+function renderPreview(){
+  const {subj,title}=S.params;
+  const body=`<div style="display:flex;gap:12px;align-items:center">${tile(subj)}<p class="hello" style="font-size:20px">${esc(title)}</p></div>
+  <div class="card lesson"><h4>Comment chaque chapitre est construit</h4>
+  <div class="list" style="margin-top:8px">
+  <div class="row"><span class="n">1</span><span class="t"><b>Objectifs</b><small>Ce que l’élève saura faire à la fin</small></span></div>
+  <div class="row"><span class="n">2</span><span class="t"><b>Le cours</b><small>Explications simples, schémas, exemples</small></span></div>
+  <div class="row"><span class="n">3</span><span class="t"><b>À retenir</b><small>Le résumé pour réviser vite</small></span></div>
+  <div class="row"><span class="n">4</span><span class="t"><b>Exercices d’application</b><small>Avec réponses, corrigés détaillés en Premium</small></span></div>
+  <div class="row"><span class="n">5</span><span class="t"><b>Quiz</b><small>Pour vérifier qu’on a compris</small></span></div></div></div>
+  <div class="banner">Contenu en cours de rédaction par nos enseignants.</div>
+  <button class="btn ghost" onclick="openLesson()">Voir un chapitre complet en exemple</button>`;
+  return {title:SUBJ[subj].n,body,nav:true};
+}
+function renderLesson(){
+  const body=`<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">Mathématiques · 3e</span><span class="pill">Chapitre 4</span><span class="pill">≈ 15 min</span></div>
+  <div class="card lesson"><h4>Objectifs</h4><p>Calculer une longueur avec le théorème de Thalès. Démontrer que deux droites sont parallèles avec sa réciproque.</p></div>
+  <div class="card lesson"><h4>1. Le théorème</h4>
+  <p>ABC est un triangle. M est un point de [AB] et N un point de [AC].</p>
+  <svg class="fig" viewBox="0 0 300 215" role="img" aria-label="Triangle ABC avec la droite MN parallèle à BC">
+    <polygon class="ln" points="150,22 40,190 270,190"/>
+    <line class="par" x1="100.5" y1="97.6" x2="204" y2="97.6"/>
+    <circle class="pt" cx="100.5" cy="97.6" r="4"/><circle class="pt" cx="204" cy="97.6" r="4"/>
+    <text class="lb" x="144" y="15">A</text><text class="lb" x="22" y="204">B</text><text class="lb" x="274" y="204">C</text>
+    <text class="lb" x="80" y="96">M</text><text class="lb" x="212" y="96">N</text>
+  </svg>
+  <p class="rule">Si (MN) // (BC), alors <span class="frac">AM/AB = AN/AC = MN/BC</span></p></div>
+  <div class="card lesson"><h4>2. Exemple</h4>
+  <p>(MN) // (BC), AM = 4 cm, AB = 10 cm et BC = 7,5 cm. Calculons MN.</p>
+  <p>D’après le théorème de Thalès : <span class="frac">AM/AB = MN/BC</span></p>
+  <p>Donc MN = BC × AM ÷ AB = 7,5 × 4 ÷ 10 = <b>3 cm</b>.</p></div>
+  <div class="card lesson"><h4>3. La réciproque</h4>
+  <p>Si A, M, B et A, N, C sont alignés dans le même ordre, et si <span class="frac">AM/AB = AN/AC</span>, alors (MN) // (BC).</p></div>
+  <div class="card lesson" style="background:var(--soft);border-color:transparent"><h4>À retenir</h4>
+  <p>Théorème : je connais le parallélisme, je calcule une longueur.<br>Réciproque : je connais les longueurs, je prouve le parallélisme.</p></div>
+  <div class="sect"><h3>Exercices d’application</h3><span>2 exercices</span></div>
+  <div class="card lesson"><h4>Exercice 1</h4><p>(MN) // (BC), AM = 3 cm, AB = 12 cm et AC = 8 cm. Calcule AN.</p>
+  ${S.showAns?`<p class="rule">Réponse : AN = 2 cm</p>`:`<button class="btn ghost" onclick="S.showAns=true;render()">Voir la réponse</button>`}</div>
+  ${S.premium
+    ?`<div class="card lesson"><h4>Corrigé détaillé</h4><p>Les points A, M, B et A, N, C sont alignés et (MN) // (BC). D’après le théorème de Thalès : AM/AB = AN/AC.</p><p>Donc 3/12 = AN/8, d’où AN = 8 × 3 ÷ 12 = <b>2 cm</b>.</p></div>`
+    :`<div class="lock"><span aria-hidden="true">🔒</span><span class="t"><b>Corrigé détaillé</b><br><small class="note">Toutes les étapes de la solution</small></span><button class="pill gold" style="border:0" onclick="go('premium')">Premium</button></div>`}
+  <div class="sect"><h3>Fiche résumé</h3><span>Pour réviser vite</span></div>
+  ${S.premium||S.sumBought
+    ?`<div class="card lesson"><h4>Fiche résumé · Théorème de Thalès</h4>
+      <p><b>La configuration :</b> un triangle ABC, M sur (AB), N sur (AC).</p>
+      <p><b>Le théorème :</b> si (MN) // (BC), alors <span class="frac">AM/AB = AN/AC = MN/BC</span>.</p>
+      <p><b>La réciproque :</b> si les points sont dans le même ordre et <span class="frac">AM/AB = AN/AC</span>, alors (MN) // (BC).</p>
+      <p><b>La méthode en 3 étapes :</b> 1. je cite les points alignés et les droites parallèles ; 2. j’écris l’égalité des rapports ; 3. je remplace et je calcule.</p>
+      <p style="margin:0"><b>L’erreur fréquente :</b> mélanger AM/AB et AM/MB. On compare toujours le petit triangle au grand.</p></div>`
+    :`<div class="lock"><span aria-hidden="true">🔒</span><span class="t"><b>Fiche résumé du chapitre</b><br><small class="note">L’essentiel du cours sur une page</small></span>
+      <button class="pill" style="border:0" onclick="S.sumBought=true;render();toast('Démo : fiche achetée pour 100 FCFA, aucun paiement effectué.')">100 FCFA</button>
+      <button class="pill gold" style="border:0" onclick="go('premium')">Premium</button></div>`}
+  <button class="btn" onclick="go('quiz')">Faire le quiz (3 questions)</button>`;
+  return {title:"Théorème de Thalès",body,nav:true};
+}
+function renderQuiz(){
+  const q=S.quiz;
+  if(q.i>=QUIZ.length){
+    const body=`<div class="card" style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:28px 16px">
+    <span class="big">${q.score}/${QUIZ.length}</span><p class="hello" style="font-size:20px">${q.score===3?"Bravo, chapitre maîtrisé !":q.score===2?"Presque ! Relis la réciproque.":"Relis le cours et réessaie."}</p>
+    <p class="sub">Ton résultat est enregistré dans ton suivi${S.premium?" et visible par tes parents":""}.</p></div>
+    <button class="btn" onclick="S.quiz={i:0,picked:null,score:0};render()">Refaire le quiz</button>
+    <button class="btn ghost" onclick="back()">Retour au cours</button>`;
+    return {title:"Quiz · résultat",body,nav:true};
+  }
+  const Q=QUIZ[q.i],done=q.picked!==null;
+  const body=`<div class="steps">${QUIZ.map((_,i)=>`<i class="${i<=q.i?"on":""}"></i>`).join("")}</div>
+  <p class="note">Question ${q.i+1} sur ${QUIZ.length}</p>
+  <p class="hello" style="font-size:19px;line-height:1.35">${Q.q}</p>
+  <div class="opts">${Q.o.map((o,i)=>`<button class="qopt${done&&i===Q.a?" good":""}${done&&i===q.picked&&i!==Q.a?" bad":""}" ${done?"disabled":""} onclick="pick(${i})">${o}</button>`).join("")}</div>
+  ${done?`<div class="alert ${q.picked===Q.a?"ok":""}"><span aria-hidden="true">${q.picked===Q.a?"✓":"✗"}</span><div><b>${q.picked===Q.a?"Bonne réponse":"Pas tout à fait"}</b><span>${Q.e}</span></div></div>
+  <button class="btn" onclick="S.quiz.i++;S.quiz.picked=null;render()">${q.i===QUIZ.length-1?"Voir mon score":"Question suivante"}</button>`:""}`;
+  return {title:"Quiz · Thalès",body,nav:true};
+}
+function pick(i){if(S.quiz.picked!==null)return;S.quiz.picked=i;if(i===QUIZ[S.quiz.i].a)S.quiz.score++;render();}
+const LEVELS=[["6e","6e",0],["5e","5e",0],["4e","4e",0],["3e","3e",1],["2nde","Seconde",0],["1re","Première",0],["Tle","Terminale",1]];
+const SERIES=[["A1",1],["A2",1],["B",1],["C",1],["D",1],["G1",0],["G2",0]];
+const SOON=' <em class="soon">Bientôt</em>';
+function exCls(c){S.ex={cls:c,serie:c==="Tle"?(S.ex.serie||S.profile.serie||"D"):null};render();}
+function exSer(s){S.ex.serie=s;render();}
+function renderExplore(){
+  const e=S.ex,p=S.profile;
+  const lvl=LEVELS.find(l=>l[0]===e.cls),ser=e.cls==="Tle"?SERIES.find(s=>s[0]===e.serie):null;
+  const avail=lvl[2]&&(e.cls!=="Tle"||ser[1]);
+  const isMine=e.cls===p.cls&&(e.cls==="3e"||e.serie===p.serie);
+  const where=e.cls==="Tle"?"la Terminale "+e.serie:"la "+lvl[1];
+  const head=`<p class="sub" style="margin:0">Consulte librement les cours de n’importe quelle classe ou série.</p>
+  <p class="note" style="margin:0;font-weight:700">Classe</p>
+  <div class="tabs wrap">${LEVELS.map(([c,l,a])=>`<button class="${e.cls===c?"on":""}" onclick="exCls('${c}')">${l}${a?"":SOON}</button>`).join("")}</div>
+  ${e.cls==="Tle"?`<p class="note" style="margin:0;font-weight:700">Série</p><div class="tabs wrap">${SERIES.map(([s,a])=>`<button class="${e.serie===s?"on":""}" onclick="exSer('${s}')">${s}${a?"":SOON}</button>`).join("")}</div>`:""}`;
+  if(!avail) return {title:"Explorer",nav:true,body:head+`<div class="card" style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding:28px 16px">
+    <span class="pill gold">Bientôt</span><p class="hello" style="font-size:20px">Les cours de ${where} arrivent bientôt</p>
+    <p class="sub">Nos enseignants préparent ces contenus. En attendant, tu peux consulter la 3e et la Terminale.</p>
+    <button class="btn ghost" onclick="toast('Tu seras prévenu dès que ${where} sera disponible.')">Me prévenir</button></div>`};
+  const L=subjectsFor({cls:e.cls,serie:e.serie,lv1:"anglais",lv2:"espagnol"});
+  const body=`${head}
+  ${isMine?`<div class="alert ok"><span>✓</span><div><b>C’est ta classe</b><span>Ces matières sont aussi sur ton accueil.</span></div></div>`:""}
+  ${e.cls==="Tle"&&["A1","A2","B"].includes(e.serie)?`<p class="note">LV1 et LV2 au choix entre anglais, espagnol et allemand.${e.serie==="B"?" En série B, la LV2 compte seulement à l’oral.":" En série A, la LV2 est composée à l’écrit."}</p>`:""}
+  <div class="list">${L.map(([id,tag])=>{const lang=LANGS.includes(id)&&e.cls==="Tle"&&e.serie!=="C"&&e.serie!=="D";
+    const name=lang?(tag||"").split(" ")[0]+" · Anglais, Espagnol ou Allemand":SUBJ[id].n;
+    return `<button class="row" onclick="go('subject',{subj:'${id}',cls:'${e.cls}',serie:'${e.serie||""}'})">${tile(id)}<span class="t"><b>${name}</b><small>${chaptersOf(id,e.cls).length} chapitres</small></span><span class="go">›</span></button>`;}).join("")}</div>`;
+  return {title:"Explorer",body,nav:true};
+}
+const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+function hm(t){return t.replace(":","h");}
+function seedAgenda(){
+  const p=S.profile,L=subjectsFor(p).map(x=>x[0]);
+  const slots=p.rythme==="soir"?[["17:30","19:00"],["19:00","20:30"],["20:30","22:00"]]:[["07:00","09:00"],["09:00","11:00"],["11:00","13:00"],["15:00","17:00"],["17:00","19:00"]];
+  const count=p.rythme==="soir"?[3,3,2,3,3,2]:[3,5,3,5,4,2];
+  S.agenda=[];
+  for(let d=0;d<6;d++)for(let k=0;k<count[d];k++)S.agenda.push({d,a:slots[k][0],b:slots[k][1],s:L[(d*3+k)%L.length]});
+}
+function daySlots(d){return S.agenda.filter(x=>x.d===d).sort((x,y)=>x.a.localeCompare(y.a));}
+function addSlot(){
+  const d=+document.getElementById("a-day").value,a=document.getElementById("a-start").value,b=document.getElementById("a-end").value,s=document.getElementById("a-subj").value;
+  if(!a||!b){toast("Indique l’heure de début et de fin.");return;}
+  if(b<=a){toast("L’heure de fin doit être après l’heure de début.");return;}
+  if(S.agenda.some(x=>x.d===d&&a<x.b&&b>x.a)){toast("Ce créneau chevauche un autre cours.");return;}
+  S.agenda.push({d,a,b,s});S.day=d;S.adding=false;render();toast("Cours ajouté à ton emploi du temps.");
+}
+function delSlot(i){S.agenda.splice(i,1);render();toast("Cours retiré.");}
+function renderAgenda(){
+  const p=S.profile,L=subjectsFor(p).map(x=>x[0]);
+  const list=daySlots(S.day);
+  const rows=list.length?list.map(x=>{const i=S.agenda.indexOf(x);return `<div class="slot"><time>${hm(x.a)} – ${hm(x.b)}</time><div class="c">${tile(x.s)}<b style="font-size:14px;flex:1;min-width:0">${SUBJ[x.s].n}</b><button class="del" aria-label="Retirer ${SUBJ[x.s].n} de ${hm(x.a)}" onclick="delSlot(${i})">×</button></div></div>`;}).join("")
+    :`<div class="card" style="text-align:center"><p class="sub" style="margin:0">Pas de cours le ${DAYS[S.day].toLowerCase()}.</p></div>`;
+  const form=S.adding?`<div class="card"><div class="sect" style="margin-bottom:10px"><h3>Ajouter un cours</h3></div><div class="form">
+    <label class="field" for="a-day">Jour<select id="a-day">${DAYS.map((d,i)=>`<option value="${i}"${i===S.day?" selected":""}>${d}</option>`).join("")}</select></label>
+    <label class="field" for="a-subj">Matière<select id="a-subj">${L.map(id=>`<option value="${id}">${SUBJ[id].n}</option>`).join("")}</select></label>
+    <label class="field" for="a-start">Début<input id="a-start" type="time" value="${p.rythme==="soir"?"18:00":"08:00"}"></label>
+    <label class="field" for="a-end">Fin<input id="a-end" type="time" value="${p.rythme==="soir"?"19:30":"10:00"}"></label>
+    <button class="btn full" onclick="addSlot()">Enregistrer</button>
+    <button class="btn ghost full" onclick="S.adding=false;render()">Annuler</button></div></div>`
+    :`<button class="btn" onclick="S.adding=true;render()">+ Ajouter un cours</button>`;
+  const R=[[`Interrogation de ${SUBJ[L[0]].n}`,"Demain"],[`Devoir de ${SUBJ[L[1]].n}`,"Jeudi"],["Réviser 20 minutes avant de dormir","Chaque soir"]];
+  const body=`<div class="tabs">${DAYS.map((d,i)=>`<button class="${S.day===i?"on":""}" onclick="S.day=${i};render()">${d.slice(0,3)}</button>`).join("")}</div>
+  ${p.rythme==="soir"?`<p class="note" style="margin:0">Mode cours du soir activé.</p>`:""}
+  <div class="list">${rows}</div>
+  ${form}
+  <div class="sect"><h3>Rappels</h3><span>Notifications</span></div>
+  <div class="list">${R.map((r,i)=>`<div class="row"><span class="t"><b>${r[0]}</b><small>${r[1]}</small></span><button class="switch${S.rem[i]?" on":""}" role="switch" aria-checked="${S.rem[i]}" aria-label="Rappel : ${r[0]}" onclick="S.rem[${i}]=!S.rem[${i}];render();toast(S.rem[${i}]?'Rappel activé':'Rappel désactivé')"></button></div>`).join("")}</div>
+  <p class="note">Emploi du temps d’exemple : retire les cours avec × et ajoute les tiens.</p>`;
+  return {title:"Emploi du temps",body,nav:true};
+}
+function renderNotes(){
+  const p=S.profile,L=subjectsFor(p).map(x=>x[0]);
+  const withNotes=L.filter(id=>S.notes[id]);
+  const all=withNotes.map(id=>moy(S.notes[id])).filter(x=>x!==null);
+  const g=all.length?avg(all):null;
+  const body=`<div class="card avg"><div><p class="sub" style="margin:0">Moyenne générale · 1er trimestre</p><p class="note" style="margin:2px 0 0">Coefficients de ta série à paramétrer</p></div><span class="big ${g!==null&&g<10?"low":""}">${g===null?"–":fmt(g)}</span></div>
+  <div class="list">${withNotes.map(id=>{const n=S.notes[id],m=moy(n);return `<div class="card" style="padding:12px 14px"><div class="avg"><div style="display:flex;gap:10px;align-items:center;min-width:0">${tile(id)}<b style="font-size:14px">${SUBJ[id].n}</b></div><span class="score ${m<10?"low":""}">${fmt(m)}</span></div>
+    <div class="chips">${n.i.map(v=>`<span class="chip">Interro ${v}</span>`).join("")}${n.d.map((v,k)=>`<span class="chip d">Devoir ${k+1} : ${v}</span>`).join("")}</div></div>`;}).join("")}</div>
+  <div class="card"><div class="sect" style="margin-bottom:10px"><h3>Ajouter une note</h3></div>
+  <div class="form">
+    <label class="field full" for="n-subj">Matière<select id="n-subj">${L.map(id=>`<option value="${id}">${SUBJ[id].n}</option>`).join("")}</select></label>
+    <label class="field" for="n-type">Type<select id="n-type"><option value="i">Interrogation</option><option value="d">Devoir</option></select></label>
+    <label class="field" for="n-val">Note sur 20<input id="n-val" type="number" min="0" max="20" step="0.25" inputmode="decimal" placeholder="14"></label>
+    <button class="btn full" onclick="addNote()">Ajouter</button></div></div>
+  <p class="note">Calcul : (moyenne des interrogations + devoir 1 + devoir 2) ÷ 3. Formule à confirmer avec les enseignants.</p>`;
+  return {title:"Mes notes",body,nav:true};
+}
+function addNote(){const s=document.getElementById("n-subj").value,t=document.getElementById("n-type").value,v=parseFloat(document.getElementById("n-val").value);
+  if(isNaN(v)||v<0||v>20){toast("Entre une note entre 0 et 20.");return;}
+  S.notes[s]=S.notes[s]||{i:[],d:[]};if(t==="d"&&S.notes[s].d.length>=2){toast("Il y a déjà 2 devoirs pour ce trimestre.");return;}
+  S.notes[s][t].push(v);render();toast("Note ajoutée, moyenne recalculée.");}
+function renderMoi(){
+  const p=S.profile;
+  const langs=p.cls==="3e"?`LV2 : ${SUBJ[p.lv2].n}`:["C","D"].includes(p.serie)?"Anglais":`LV1 : ${SUBJ[p.lv1].n} · LV2 : ${SUBJ[p.lv2].n}`;
+  const body=`<div class="card" style="display:flex;gap:14px;align-items:center"><span class="tile" style="width:52px;height:52px;border-radius:50%;background:var(--green);font-size:20px;color:var(--on-green)">${esc(p.name.charAt(0).toUpperCase())}</span>
+  <div style="min-width:0"><p class="hello" style="font-size:20px">${esc(p.name)}</p><p class="sub">${classLabel(p)} · ${langs}<br>${p.rythme==="soir"?"Cours du soir":"Cours en journée"}</p></div></div>
+  <div class="list">
+  <button class="row" onclick="go('premium')"><span class="n" style="background:var(--yellow);color:var(--on-yellow)">★</span><span class="t"><b>${S.premium?"Premium activé":"Passer à Premium"}</b><small>Corrigés, annales, hors-ligne, sans pub</small></span><span class="go">›</span></button>
+  <button class="row" onclick="go('parent')"><span class="n">👪</span><span class="t"><b>Espace parent</b><small>Relier le téléphone de tes parents · Premium</small></span><span class="go">›</span></button>
+  <button class="row" onclick="go('livres')"><span class="n">📚</span><span class="t"><b>Livres au programme</b><small>Titres officiels et où les acheter</small></span><span class="go">›</span></button>
+  <button class="row" onclick="go('contact')"><span class="n">✉</span><span class="t"><b>Nous contacter</b><small>Une question, un problème, une idée</small></span><span class="go">›</span></button>
+  <button class="row" onclick="startOnboarding()"><span class="n">↻</span><span class="t"><b>Changer de classe ou de série</b><small>Refaire l’inscription</small></span><span class="go">›</span></button>
+  <div class="row"><span class="n">⤓</span><span class="t"><b>Cours téléchargés</b><small>${S.premium?"3 chapitres disponibles hors-ligne":"Hors-ligne avec Premium"}</small></span></div>
+  </div>`;
+  return {title:"Mon profil",body,nav:true};
+}
+const FOLLOWS=["Les cours ouverts et le temps de révision","Les résultats aux quiz","Les notes et les moyennes","L’emploi du temps, avec des notifications"];
+function renderParent(){
+  const p=S.profile;
+  const body=S.premium
+  ?`<div class="card"><b>Code de liaison</b><p class="big" style="font-size:30px;margin:6px 0">MC-4821</p><p class="note" style="margin:0">Tes parents installent <b>MonCours Parent</b> sur leur téléphone et saisissent ce code.</p></div>
+  <div class="card"><b>Ils pourront suivre</b><div class="list" style="margin-top:8px;gap:6px">${FOLLOWS.map(t=>`<span class="check">${t}</span>`).join("")}</div></div>
+  <button class="btn" onclick="go('parentapp')">Voir l’application parent</button>`
+  :`<div class="card" style="display:flex;flex-direction:column;gap:10px"><span class="pill gold" style="align-self:flex-start">Premium</span>
+  <p class="hello" style="font-size:20px">Relie le téléphone de tes parents</p>
+  <p class="sub" style="margin:0">Avec Premium, tes parents installent l’application MonCours Parent et suivent ton travail.</p>
+  <div class="list" style="gap:6px">${FOLLOWS.map(t=>`<span class="check">${t}</span>`).join("")}</div></div>
+  <button class="btn gold" onclick="go('premium')">Débloquer avec Premium</button>
+  <button class="btn ghost" onclick="go('parentapp')">Voir un aperçu de l’application parent</button>`;
+  return {title:"Espace parent",body,nav:true};
+}
+const KIDS_EXTRA={name:"Koffi",cls:"Tle D",school:"Lycée · à renseigner",rev:"5 h 10",quiz:"7",avg:12.4,
+  notifs:[["Demain, Koffi a cours à 08h00","Physique-Chimie-Techno"],["Aujourd’hui, Koffi finit les cours à 18h00","Dernier cours : SVT"]],
+  notes:[["Mathématiques",13.5],["PCT",11],["SVT",12.75]]};
+function renderParentApp(){
+  const p=S.profile,L=subjectsFor(p).map(x=>x[0]);
+  const kids=[{name:p.name,cls:classLabel(p),school:"Collège · à renseigner"},KIDS_EXTRA];
+  const k=S.child||0;
+  let card,notifs,notes;
+  if(k===0){
+    const today=daySlots(0),tom=daySlots(1);
+    notifs=[];
+    if(tom.length)notifs.push([`Demain, ${esc(p.name)} a cours à ${hm(tom[0].a)}`,SUBJ[tom[0].s].n]);
+    if(today.length)notifs.push([`Aujourd’hui, ${esc(p.name)} finit les cours à ${hm(today[today.length-1].b)}`,"Dernier cours : "+SUBJ[today[today.length-1].s].n]);
+    L.filter(id=>S.notes[id]&&moy(S.notes[id])<10).forEach(id=>notifs.push([`Moyenne de ${fmt(moy(S.notes[id]))} en ${SUBJ[id].n}`,"En dessous de 10",1]));
+    if(S.rem[1])notifs.push([`Devoir de ${SUBJ[L[1]].n} jeudi`,"Rappel de l’emploi du temps"]);
+    const all=L.filter(id=>S.notes[id]).map(id=>moy(S.notes[id]));
+    card={rev:"3 h 20",quiz:S.quiz.i>=QUIZ.length?S.quiz.score+"/3":"4",avg:all.length?avg(all):null};
+    notes=L.filter(id=>S.notes[id]).map(id=>[SUBJ[id].n,moy(S.notes[id])]);
+  }else{notifs=KIDS_EXTRA.notifs;card=KIDS_EXTRA;notes=KIDS_EXTRA.notes;}
+  const kid=kids[k];
+  const body=`<div class="banner">Aperçu de l’application du parent (démo). Nous sommes lundi.</div>
+  <div class="tabs wrap">${kids.map((c,i)=>`<button class="${k===i?"on":""}" onclick="S.child=${i};render()">${esc(c.name)} · ${c.cls}</button>`).join("")}<button onclick="toast('Le parent saisit le code de liaison de son autre enfant.')">+ Ajouter un enfant</button></div>
+  <p class="note" style="margin:0">${kid.school}</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+   <div class="card" style="padding:12px"><span class="score">${card.rev}</span><p class="note" style="margin:2px 0 0">révision cette semaine</p></div>
+   <div class="card" style="padding:12px"><span class="score">${card.quiz}</span><p class="note" style="margin:2px 0 0">quiz réussis</p></div>
+   <div class="card" style="padding:12px"><span class="score ${card.avg!==null&&card.avg<10?"low":""}">${card.avg===null?"–":fmt(card.avg)}</span><p class="note" style="margin:2px 0 0">moyenne générale</p></div></div>
+  <div class="sect"><h3>Notifications</h3><span>${notifs.length}</span></div>
+  <div class="list">${notifs.map(n=>`<div class="alert ${n[2]?"":"ok"}"><span aria-hidden="true">${n[2]?"!":"🔔"}</span><div><b>${n[0]}</b><span>${n[1]}</span></div></div>`).join("")}</div>
+  <div class="sect"><h3>Moyennes par matière</h3></div>
+  <div class="list">${notes.map(n=>`<div class="row"><span class="t"><b>${n[0]}</b></span><span class="score ${n[1]<10?"low":""}">${fmt(n[1])}</span></div>`).join("")}</div>
+  <div class="card" style="border-style:dashed"><b>Bientôt avec les écoles partenaires</b><p class="note" style="margin:4px 0 0">Présence en classe et notes officielles transmises par chaque école, même si les enfants sont dans des écoles différentes.</p></div>`;
+  return {title:"MonCours Parent",body,nav:false,backFn:"back()"};
+}
+function renderPremium(){
+  const plans=[["Semaine","200 FCFA","7 jours"],["Mois","1 000 FCFA","30 jours"],[`Pass ${exam(S.profile)}`,"5 000 FCFA","Jusqu’à l’examen"]];
+  const body=S.premium?`<div class="card" style="text-align:center;padding:28px 16px;display:flex;flex-direction:column;gap:8px;align-items:center"><span class="pill gold">Premium activé</span><p class="hello">Merci ${esc(S.profile.name)} !</p><p class="sub">Les corrigés détaillés et le mode hors-ligne sont débloqués. Les annonces sont masquées.</p></div>
+  <button class="btn ghost" onclick="S.premium=false;render();toast('Démo : retour à la version gratuite.')">Revenir à la version gratuite (démo)</button>`
+  :`<div class="card" style="background:var(--green);color:var(--on-green);border:0"><p class="hello" style="font-size:22px">Réussis ton ${exam(S.profile)} avec Premium</p>
+  <div class="list" style="margin-top:10px;gap:6px">${["Corrigés détaillés de tous les exercices","Annales du "+exam(S.profile)+" corrigées","Examens blancs chronométrés","Cours téléchargeables hors-ligne","Toutes les fiches résumés","Espace parent : tes parents suivent tes progrès","Sans publicité"].map(t=>`<span class="check" style="color:var(--on-green)">${t}</span>`).join("")}</div></div>
+  <div class="list">${plans.map((pl,i)=>`<div class="card plan"><div><b>${pl[0]}</b><p class="note" style="margin:0">${pl[2]}</p></div><span class="p">${pl[1]}</span></div>`).join("")}</div>
+  <p class="note" style="margin:0">Prix indicatifs, à définir.</p>
+  <div class="sect"><h3>Payer avec</h3></div>
+  <div class="grid">${["MTN MoMo","Moov Money","Celtiis Cash","Carte à code"].map(m=>`<button class="btn ghost" onclick="S.premium=true;render();toast('Démo : Premium activé, aucun paiement effectué.')">${m}</button>`).join("")}</div>`;
+  return {title:"MonCours Premium",body,nav:true};
+}
+
+/* ---------- Mon cartable (privé) ---------- */
+const KW={maths:["math","thales","equation","fonction","derive","limite","suite","racine","trigo","statist","probab"],pct:["pct","physique","chimie","force","lentille","newton","acide"],svt:["svt","biolog","immun","genet","cellule","reproduction","nutrition","heredit"],philo:["philo","conscience","liberte","verite","travail"],francais:["francais","dissert","roman","commentaire"],cecrite:["communication","redaction","ecrite"],lecture:["lecture","texte"],hg:["histoire","geo"],eco:["eco","monnaie","croissance"],anglais:["anglais","english"],espagnol:["espagnol","espanol"],allemand:["allemand","deutsch"]};
+function norm(t){return t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();}
+function classify(name){
+  const n=norm(name),L=subjectsFor(S.profile).map(x=>x[0]);
+  const subj=L.find(id=>(KW[id]||[]).some(k=>n.includes(k)));
+  if(!subj)return {subj:L[0],ch:0,det:false};
+  const chs=chaptersOf(subj,S.profile.cls);
+  const ch=chs.findIndex(c=>norm(c).split(/[^a-z]+/).some(w=>w.length>4&&n.includes(w)));
+  return {subj,ch:ch<0?0:ch,det:true,chDet:ch>=0};
+}
+function seedCart(){
+  const c=S.profile.cls,m=chaptersOf("maths",c),s=chaptersOf("svt",c);
+  S.cart=[{name:"Cours du prof - "+m[3]+".pdf",subj:"maths",ch:3,kind:"pdf"},{name:"Photo du cahier - "+s[2]+".jpg",subj:"svt",ch:2,kind:"photo"},{name:"Chapitre 1 - "+m[0]+".pdf",subj:"maths",ch:0,kind:"pdf"}];
+}
+const CHECKS=["Ce document est uniquement pour mon usage personnel.","J’ai le droit de le détenir : ce sont mes notes, ou un cours qui m’a été remis pour ma formation.","Je ne le partagerai, ne le vendrai et ne le publierai nulle part, ni dans l’application ni en dehors.","Je sais que ce cours reste la propriété de son auteur, et j’accepte les conditions d’utilisation."];
+function startImport(){S.imp={name:null,kind:"pdf",checks:CHECKS.map(()=>false),step:"pick"};go("import");}
+function impFile(inp){const f=inp.files&&inp.files[0];if(!f)return;S.imp.name=f.name;S.imp.kind=f.type.startsWith("image")?"photo":"pdf";render();}
+function doImport(){const c=classify(S.imp.name);Object.assign(S.imp,{subj:c.subj,ch:c.ch,det:c.det,chDet:c.chDet,step:"classify"});render(true);}
+function saveImport(){const s=document.getElementById("i-subj").value,ch=+document.getElementById("i-ch").value;S.cart.push({name:S.imp.name,subj:s,ch,kind:S.imp.kind});back();toast("Rangé dans ton cartable, en privé.");}
+function delDoc(i){S.cart.splice(i,1);render();toast("Document supprimé de ton téléphone.");}
+const PRIVATE=`<div class="alert ok"><span aria-hidden="true">🔒</span><div><b>Ton cartable est privé</b><span>Tes documents ne sont visibles que sur ton compte. Ils ne sont jamais partagés, même avec l’élève assis à côté de toi.</span></div></div>`;
+function renderCartable(){
+  const p=S.profile,L=subjectsFor(p).map(x=>x[0]);
+  const groups=L.filter(id=>S.cart.some(d=>d.subj===id)).map(id=>{
+    const docs=S.cart.filter(d=>d.subj===id).sort((a,b)=>a.ch-b.ch),chs=chaptersOf(id,p.cls);
+    return `<div class="sect"><h3>${SUBJ[id].n}</h3><span>${docs.length} document${docs.length>1?"s":""}</span></div>
+    <div class="list">${docs.map(d=>{const i=S.cart.indexOf(d);return `<div class="row"><span class="n">${d.ch+1}</span><span class="t"><b>${esc(d.name)}</b><small>Chapitre ${d.ch+1} · ${chs[d.ch]} · ${d.kind==="photo"?"photo":"PDF"} · privé</small></span><button class="del" aria-label="Supprimer ${esc(d.name)}" onclick="delDoc(${i})">×</button></div>`;}).join("")}</div>`;}).join("");
+  const body=`${PRIVATE}
+  <button class="btn" onclick="startImport()">+ Importer un cours (PDF ou photo)</button>
+  ${groups||`<div class="card" style="text-align:center"><p class="sub" style="margin:0">Ton cartable est vide. Importe ton premier cours.</p></div>`}
+  <div class="card"><b>Seulement si tu le demandes</b><p class="note" style="margin:4px 0 10px">L’application range tes cours sans jamais modifier leur contenu.</p>
+  <div class="grid"><button class="btn ghost" onclick="toast('Démo : un résumé privé est créé, seulement à ta demande.')">Résumer un cours</button><button class="btn ghost" onclick="toast('Démo : un quiz privé est créé, seulement à ta demande.')">Créer un quiz</button></div></div>
+  <p class="note">Les documents importés restent la propriété de leurs auteurs. <button style="background:none;border:0;padding:0;color:var(--green);font-weight:700;text-decoration:underline" onclick="go('cgu')">Lire les conditions d’utilisation</button></p>`;
+  return {title:"Mon cartable",body,nav:true};
+}
+function renderImport(){
+  const I=S.imp,L=subjectsFor(S.profile).map(x=>x[0]);
+  if(I.step==="classify"){
+    const chs=chaptersOf(I.subj,S.profile.cls);
+    const body=`<div class="alert ok"><span aria-hidden="true">✓</span><div><b>Analyse terminée</b><span>${I.det?"Voici où ranger ton document. Tu peux corriger.":"Matière non reconnue : choisis-la ci-dessous."}</span></div></div>
+    <div class="card"><b>${esc(I.name)}</b><p class="note" style="margin:2px 0 12px">Le contenu du document n’a pas été modifié.</p>
+    <div class="form">
+      <label class="field full" for="i-subj">Matière${I.det?" (détectée)":""}<select id="i-subj" onchange="S.imp.subj=this.value;S.imp.ch=0;S.imp.chDet=false;render()">${L.map(id=>`<option value="${id}"${id===I.subj?" selected":""}>${SUBJ[id].n}</option>`).join("")}</select></label>
+      <label class="field full" for="i-ch">Chapitre${I.chDet?" (détecté)":""}<select id="i-ch">${chs.map((c,i)=>`<option value="${i}"${i===I.ch?" selected":""}>${i+1}. ${c}</option>`).join("")}</select></label>
+      <button class="btn full" onclick="saveImport()">Ranger dans mon cartable</button></div></div>
+    ${PRIVATE}`;
+    return {title:"Classer le document",body,nav:true};
+  }
+  const ok=I.name&&I.checks.every(Boolean);
+  const body=`${PRIVATE}
+  <div class="card"><b>1. Choisis ton document</b><p class="note" style="margin:2px 0 10px">PDF ou photo de ton cahier. Dans cette démo, le fichier ne quitte pas ton appareil.</p>
+  <label class="field" for="imp-file">Fichier<input id="imp-file" type="file" accept=".pdf,image/*" onchange="impFile(this)"></label>
+  <button class="btn ghost" style="margin-top:8px" onclick="S.imp.name='Cours_Thales_3e.pdf';S.imp.kind='pdf';render()">Utiliser un exemple</button>
+  ${I.name?`<p class="rule" style="margin:10px 0 0;background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:700">${esc(I.name)}</p>`:""}</div>
+  <div class="card"><b>2. Avant d’importer, je confirme que :</b>
+  <div class="list" style="margin-top:10px">${CHECKS.map((t,i)=>`<label class="checkrow" for="ck-${i}"><input id="ck-${i}" type="checkbox"${I.checks[i]?" checked":""} onchange="S.imp.checks[${i}]=this.checked;render()"><span>${t}</span></label>`).join("")}</div>
+  <p class="note" style="margin:10px 0 0">Partager le cours d’un enseignant sans son accord est interdit. En cas d’abus, les documents peuvent être supprimés et le compte suspendu.</p></div>
+  <button class="btn" ${ok?"":"disabled"} onclick="doImport()">Importer et classer</button>
+  ${ok?"":`<p class="note" style="margin:0;text-align:center">Choisis un document et coche les 4 cases pour continuer.</p>`}`;
+  return {title:"Importer un cours",body,nav:true};
+}
+function renderCgu(){
+  const C=[["Ton cartable est privé","Les documents que tu importes sont visibles par toi seul. MonCours ne les montre à aucun autre utilisateur, ne les publie pas et ne s’en sert pas pour créer ses propres cours."],
+  ["Tes responsabilités","Tu importes seulement des documents que tu as le droit de détenir : tes propres notes, ou des cours qui t’ont été remis pour ta formation. Tu les gardes pour ton usage personnel. Tu ne dois pas les diffuser, les vendre ni les partager, dans l’application ou en dehors."],
+  ["Les droits des auteurs","Les cours restent la propriété de leurs auteurs : enseignants, établissements ou éditeurs. Importer un document ne te donne aucun droit sur son contenu."],
+  ["Traitement automatique","L’application analyse un document uniquement pour le classer. Elle ne modifie pas son contenu, sauf si tu demandes un résumé ou un quiz. Ce que tu crées ainsi reste privé."],
+  ["Signalement et retrait","Toute personne qui estime que ses droits ne sont pas respectés peut écrire à [adresse e-mail]. Chaque demande est traitée sous [48 heures]."],
+  ["Sanctions","En cas d’usage contraire à ces règles, MonCours peut supprimer les documents concernés et suspendre ou fermer le compte."],
+  ["Tes données","Tes données sont traitées selon le Code du numérique du Bénin. Tu peux supprimer ton cartable ou ton compte à tout moment."]];
+  const body=`<div class="banner">Projet de texte, à faire valider par un juriste béninois avant le lancement.</div>
+  ${C.map(([h,t],i)=>`<div class="card lesson"><h4>${i+1}. ${h}</h4><p style="margin:0">${t}</p></div>`).join("")}`;
+  return {title:"Conditions d’utilisation",body,nav:true};
+}
+
+/* ---------- Compte à rebours, livres, contact ---------- */
+const EXAM_DATES={BEPC:"2027-06-07",BAC:"2027-06-21"};
+function countdownCard(){
+  const ex=exam(S.profile),d=new Date(EXAM_DATES[ex]+"T08:00:00");
+  const days=Math.max(0,Math.ceil((d-new Date())/86400000));
+  const label=d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  return `<div class="cd"><div style="min-width:0"><small>Compte à rebours</small><b>${ex} ${d.getFullYear()}</b><span>Le ${label} · date d’exemple</span></div><span class="cd-n">J-${days}</span></div>`;
+}
+function bookList(){
+  const p=S.profile;
+  if(p.cls==="3e") return [["lecture","Œuvre au programme n° 1"],["lecture","Œuvre au programme n° 2"],["anglais","Reader au programme"]];
+  const l=[["francais","Œuvre au programme n° 1"],["francais","Œuvre au programme n° 2"],["philo","Texte philosophique au programme"]];
+  return l;
+}
+function renderLivres(){
+  const body=`<div class="banner">Liste à compléter avec le programme officiel. Seules les éditions officielles seront proposées.</div>
+  <div class="list">${bookList().map(([id,t])=>`<div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;gap:12px;align-items:center">${tile(id)}<div style="min-width:0"><b>[${t}]</b><p class="note" style="margin:0">[Auteur] · ${SUBJ[id].n}</p></div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill">Édition officielle</span><span class="pill gold">Achat avec livraison · bientôt</span></div>
+    <button class="btn ghost" onclick="toast('Bientôt : prix selon ta ville, frais de livraison, et livraison chez toi.')">Où l’acheter ?</button></div>`).join("")}</div>
+  <p class="note">Le contenu des livres n’est pas dans l’application : seuls les titres, les auteurs et les points de vente officiels.</p>`;
+  return {title:"Livres au programme",body,nav:true};
+}
+function renderContact(){
+  const body=`<p class="sub" style="margin:0">L’équipe MonCours te répond dans les meilleurs délais.</p>
+  <div class="card"><div class="form">
+    <label class="field full" for="c-sujet">Sujet<select id="c-sujet"><option>Question sur un cours</option><option>Problème technique</option><option>Paiement ou Premium</option><option>Idée ou suggestion</option><option>Autre</option></select></label>
+    <label class="field full" for="c-msg">Ton message<textarea id="c-msg" rows="5" style="font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;resize:vertical" placeholder="Écris ton message ici"></textarea></label>
+    <button class="btn full" onclick="if(!document.getElementById('c-msg').value.trim()){toast('Écris ton message avant d’envoyer.');return;}document.getElementById('c-msg').value='';toast('Démo : message envoyé à l’équipe MonCours.')">Envoyer</button></div></div>
+  <div class="card"><b>Autres moyens</b><p class="note" style="margin:4px 0 0">E-mail : [adresse e-mail]<br>WhatsApp : [numéro]</p></div>`;
+  return {title:"Nous contacter",body,nav:true};
+}
+
+const R={home:renderHome,livres:renderLivres,contact:renderContact,cartable:renderCartable,import:renderImport,cgu:renderCgu,explore:renderExplore,agenda:renderAgenda,notes:renderNotes,moi:renderMoi,subject:renderSubject,preview:renderPreview,lesson:renderLesson,quiz:renderQuiz,parent:renderParent,parentapp:renderParentApp,premium:renderPremium};
+function render(resetScroll){
+  const app=document.getElementById("app");
+  const prevScroll=app.querySelector(".scr")?.scrollTop||0;
+  const v=S.ob?renderOnboarding():R[S.screen]();
+  const backFn=S.ob?v.backFn:(S.stack.length?"back()":null);
+  const head=v.head||`${backFn?`<button class="back" onclick="${backFn}" aria-label="Retour">‹</button>`:""}<h2>${v.title}</h2>`;
+  app.innerHTML=`<header class="top">${head}</header><main class="scr">${v.body}</main>
+  ${v.nav?`<nav class="nav">${TABS.map(([k,l])=>`<button class="${S.tab===k?"on":""}" onclick="tab('${k}')">${ICON[k]}${l}</button>`).join("")}</nav>`:""}<div class="toast" role="status"></div>`;
+  const scr=app.querySelector(".scr");if(scr)scr.scrollTop=resetScroll?0:prevScroll;
+}
+S.profile=load()||Object.assign({},DEFAULT);
+seedNotes();seedAgenda();seedCart();
+render(true);
+</script>
+
+</body></html>
