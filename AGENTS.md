@@ -21,6 +21,7 @@ officiel, avec exercices, quiz et outils d'organisation, sur le web puis sur And
 | `maquette/index.html` | Maquette cliquable (un seul fichier HTML, sans dépendance à installer). C'est la référence du design et des parcours. |
 | `presentation/` | Présentation pour les enseignants (12 diapositives) : `deck.json` (ordre, polices) et `slides/*.html` (une diapositive par fichier, canevas 1920×1080, styles en ligne). |
 | `founder/` | Analyses business : fiche de l'idée, conseil d'administration, concurrents. |
+| `docs/charte-editoriale.md` | Comment écrire chaque chapitre (structure, style, exercices, relecture). |
 
 Versions publiées (privées, accessibles au fondateur) :
 - Maquette : https://claude.ai/artifact/4SYCEGMdTQduYSem3QdNrY
@@ -101,3 +102,19 @@ Cours gratuits avec publicité discrète. Premium : 200 FCFA/semaine, 1 000 FCFA
 - Avant de modifier la maquette, la rouvrir dans un navigateur et vérifier qu'il n'y a pas d'erreur
   JavaScript dans la console.
 - Garder ce fichier à jour : c'est la mémoire commune entre les sessions et entre les agents.
+
+## Review guidelines (consignes de relecture)
+
+Elles s'appliquent à Codex quand il relit une pull request, et à Claude quand il relit celle de Codex.
+
+- **Écrire la relecture en français**, en phrases simples : le fondateur la lit.
+- Commencer par un **avis global** en une ou deux phrases : à fusionner, à fusionner après corrections,
+  ou à revoir.
+- Classer chaque remarque : **bloquant** (erreur, risque juridique, règle de ce fichier non respectée),
+  **important** (amélioration nette) ou **suggestion** (au choix).
+- Vérifier en priorité : le respect des règles ci-dessus (droit d'auteur, mineurs, rien d'inventé),
+  la cohérence avec les classes, séries et la feuille de route décrites ici, l'usage sur un petit
+  téléphone, et le français du texte visible par les élèves.
+- Critiquer franchement, mais proposer une correction concrète pour chaque problème.
+- Celui qui a écrit la pull request répond à chaque remarque : il corrige, ou explique pourquoi il ne
+  corrige pas. Le fondateur tranche les désaccords qui restent.
